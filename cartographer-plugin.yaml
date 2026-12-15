@@ -1,0 +1,52 @@
+schema: 2
+name: cartographer-chatllm
+version: 0.1.0
+display_name: Chat LLM
+description: Chat with a KB from the Atlas with the LLM models astrolabe serves. A server tool searches and reads the KB's pages and answers from them, citing each as [[id]]; the plugin's Atlas page is the chat. Needs astrolabe pinned on the same KBs.
+cartographer: ">=0.32.0"
+depends:
+  astrolabe: ">=0.3.0 <1.0.0"
+components:
+  server:
+    sdk: {scripts: 1}
+    # No net and no env: the models are reached through astrolabe, which runs
+    # with its own permissions and its own pin. kb: read, because the tool only
+    # searches and reads, as the caller.
+    permissions: {kb: read}
+  atlas:
+    # The chat itself: static files the Atlas frames sandboxed, on an opaque
+    # origin; they reach only the atlas=True tools of server.star.
+    sdk: {page: 1}
+settings:
+  max_rounds:
+    type: int
+    default: 2
+    description: Search rounds at most. With 2, the model judges the pages of the first round and may ask for more searches once.
+  search_limit:
+    type: int
+    default: 6
+    description: Results read from each search.
+  max_pages:
+    type: int
+    default: 6
+    description: Pages handed to the model at most.
+  max_context_chars:
+    type: int
+    default: 24000
+    description: Characters of page text handed to the model at most, shared among the pages (long pages are truncated).
+  history_turns:
+    type: int
+    default: 6
+    description: Earlier question-answer pairs sent with a new question.
+  num_ctx:
+    type: int
+    default: 16384
+    description: Context window asked of Ollama models (options.num_ctx); 0 leaves Ollama's default, which is too short for a few pages. Ignored by responses models.
+  answer_model:
+    type: string
+    default: ""
+    description: Model for the answer when the page names none. Empty means astrolabe's default model.
+  planner_model:
+    type: string
+    default: ""
+    description: Model that writes the searches and judges the pages. Empty means the answer's model; a small fast model (for example gemma4:12b) makes each question quicker.

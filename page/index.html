@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chat LLM</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="app">
+    <header class="bar">
+      <div class="bar__kb"><span class="dot" id="status-dot"></span><span id="kb-label">…</span></div>
+      <div class="bar__controls">
+        <label class="field">
+          <span id="model-label">Model</span>
+          <select id="model"></select>
+        </label>
+        <label class="field field--check">
+          <input type="checkbox" id="think">
+          <span id="think-label">Reasoning</span>
+        </label>
+        <button type="button" class="btn btn--ghost" id="reset">New chat</button>
+      </div>
+    </header>
+
+    <main class="log" id="log" aria-live="polite">
+      <div class="empty" id="empty">
+        <h1 id="empty-title">Ask the KB</h1>
+        <p id="empty-text">Answers come from the pages of this KB, searched and read by the plugin, and cite them.</p>
+      </div>
+    </main>
+
+    <div class="composer" id="composer">
+      <textarea id="input" rows="2" maxlength="8000" placeholder="Ask a question…" disabled></textarea>
+      <button type="button" class="btn btn--primary" id="send" disabled>Send</button>
+    </div>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
