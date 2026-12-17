@@ -1,9 +1,9 @@
 schema: 2
 name: cartographer-chatllm
-version: 0.1.0
+version: 0.2.0
 display_name: Chat LLM
 description: Chat with a KB from the Atlas with the LLM models astrolabe serves. A server tool searches and reads the KB's pages and answers from them, citing each as [[id]]; the plugin's Atlas page is the chat. Needs astrolabe pinned on the same KBs.
-cartographer: ">=0.32.0"
+cartographer: ">=0.33.0"
 depends:
   astrolabe: ">=0.3.0 <1.0.0"
 components:

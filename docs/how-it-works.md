@@ -14,10 +14,12 @@ Atlas (browser)                       Meridian (server)
 ```
 
 - **The page** (`page/index.html`, `app.js`, `style.css`) is served with `Content-Security-Policy: sandbox
-  allow-scripts; connect-src 'none'; ...`: an opaque origin, no network, no storage, no access to the Atlas. It gets a
-  `MessagePort` in the `cartographer:init` message (with the KB and the theme) and sends `{type: "call", id, tool,
-  args}` over it; the Atlas relays each call to the server with its own session and answers `{type: "result", id, ok,
-  result | error}`.
+  allow-scripts; connect-src 'none'; ...`: an opaque origin, no network, no storage, no access to the Atlas. It posts
+  `{type: "cartographer:ready", version: 2}` to the Atlas, gets a `MessagePort` in the `cartographer:init` answer
+  (with the KB and the theme) and sends `{id, tool, args}` over it; the Atlas relays each call to the server with its
+  own session and answers `{id, result}` or `{id, error: {message}}`. Theme changes arrive on the same port as
+  `{type: "cartographer:theme", theme}`. A message is at most 64 KiB, so the page drops the oldest turns of a long
+  conversation before sending it.
 - **The tools** `ask` and `models` are registered `atlas=True` (read-only): the only ones the page can reach. The relay
   runs them as the signed-in user's ordinary tool call.
 - **The models** are astrolabe's: every model call is `plugins.call("astrolabe", "chat", ...)`, under astrolabe's own

@@ -5,13 +5,12 @@ Chat with a Cartographer KB from the Atlas, with the LLM models that the
 Answers come from the KB's own pages: the plugin searches the KB, reads the best pages and has the model answer from
 them only, citing each page as `[[id]]`.
 
-> **Status: preview.** The chat page needs the Atlas *plugin page* family (`page/`, `tool(..., atlas=True)`,
-> pin key `atlas_page`), which is not in a Cartographer release yet. Until it is, the `ask` tool works on its own
-> (MCP, other plugins), and the page can be tried on a server built from the branch that adds the family.
+> The chat page uses the Atlas *plugin page* (`page/`, `tool(..., atlas=True)`, pin key `atlas_page`, protocol v2),
+> which arrives with Cartographer 0.33.0.
 
 ## Requirements
 
-- Cartographer with server scripts (0.32.0 or later) and, for the page, the Atlas plugin page family.
+- Cartographer 0.33.0 or later (server scripts and the Atlas plugin page).
 - **astrolabe** `>=0.3.0 <1.0.0`, pinned on the **same KBs**: this plugin has no network access of its own and reaches
   the models only through `plugins.call("astrolabe", ...)`. The server refuses to start when the dependency is not
   pinned in range.

@@ -1,8 +1,9 @@
 // cartographer-chatllm: the chat page. It runs sandboxed on an opaque origin:
 // no network, no storage, no access to the Atlas. It talks to the Atlas only
-// over the MessagePort of the "cartographer:init" message, and through it
-// calls the plugin's own atlas=True tools (ask, models) on the KB the Atlas
-// has open. The conversation lives in this page's memory only.
+// over the MessagePort of the "cartographer:init" message (Atlas page
+// protocol v2: the page posts "cartographer:ready", the Atlas answers once),
+// and through it calls the plugin's own atlas=True tools (ask, models) on the
+// KB the Atlas has open. The conversation lives in this page's memory only.
 "use strict";
 
 (function () {
@@ -74,8 +75,12 @@
       if (!port) return reject(new Error(T.noPort));
       const id = nextId++;
       pending.set(id, { resolve, reject });
-      port.postMessage({ type: "call", id, tool, args: args || {} });
+      port.postMessage({ id, tool, args: args || {} });
     });
+  }
+
+  function setTheme(theme) {
+    if (theme === "dark" || theme === "light") document.documentElement.dataset.theme = theme;
   }
 
   // A tool's result is its text: ours return dicts, so JSON.
@@ -90,16 +95,17 @@
 
   window.addEventListener("message", (event) => {
     const data = event.data;
-    if (!data || data.type !== "cartographer:init" || !event.ports || !event.ports[0]) return;
+    if (!data || data.type !== "cartographer:init" || port || !event.ports || !event.ports[0]) return;
     port = event.ports[0];
     port.onmessage = ({ data: msg }) => {
-      if (!msg || msg.type !== "result") return;
+      if (!msg) return;
+      if (msg.type === "cartographer:theme") return setTheme(msg.theme);
       const p = pending.get(msg.id);
       if (!p) return;
       pending.delete(msg.id);
-      msg.ok ? p.resolve(msg.result) : p.reject(new Error(msg.error || "call failed"));
+      msg.error ? p.reject(new Error(msg.error.message || "call failed")) : p.resolve(msg.result);
     };
-    if (data.theme === "dark" || data.theme === "light") document.documentElement.dataset.theme = data.theme;
+    setTheme(data.theme);
     $("kb-label").textContent = data.kb || "?";
     $("status-dot").className = "dot dot--ok";
     $("input").disabled = false;
@@ -313,6 +319,20 @@
     $("status-dot").className = "dot " + (on ? "dot--busy" : port ? "dot--ok" : "");
   }
 
+  // A port message is at most 64 KiB: drop the oldest turns until the call
+  // fits, keeping the last question (cut, if it alone is too long).
+  const MAX_BYTES = 56 * 1024;
+  const size = (x) => new TextEncoder().encode(JSON.stringify(x)).length;
+  function fit(list) {
+    const out = list.slice();
+    while (out.length > 1 && size(out) > MAX_BYTES) out.shift();
+    if (size(out) > MAX_BYTES) {
+      const last = out[out.length - 1];
+      out[out.length - 1] = { role: last.role, content: last.content.slice(0, MAX_BYTES / 4) };
+    }
+    return out;
+  }
+
   async function ask() {
     setBusy(true);
     const wait = el("div", "pending");
@@ -325,7 +345,7 @@
     const timer = setInterval(() => {
       label.textContent = T.waiting + " " + Math.round((Date.now() - started) / 1000) + " s";
     }, 1000);
-    const args = { messages: messages.slice(-40) };
+    const args = { messages: fit(messages.slice(-40)) };
     const model = $("model").value;
     if (model) args.model = model;
     if ($("think").checked) args.think = true;
@@ -368,4 +388,7 @@
     if (e) e.style.display = "";
     $("input").focus();
   });
+
+  // Protocol v2: the page starts the handshake once its listener is installed.
+  window.parent.postMessage({ type: "cartographer:ready", version: 2 }, "*");
 })();
