@@ -1,5 +1,9 @@
 # cartographer-chatllm
 
+> **Deprecated (2026-12-23).** This plugin is no longer maintained and the repository is archived. It still works on
+> Cartographer 0.33 with astrolabe 0.3 or 0.4, but it will get no fixes or new features. If you need its retrieval loop,
+> prompts or chat page, copy them into your own plugin (MIT license).
+
 Chat with a Cartographer KB from the Atlas, with the LLM models that the
 **astrolabe** plugin serves (local Ollama models, and optionally OpenAI Responses models).
 Answers come from the KB's own pages: the plugin searches the KB, reads the best pages and has the model answer from

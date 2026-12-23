@@ -1,5 +1,9 @@
 # Changelog
 
+## Deprecated (2026-12-23)
+
+- The plugin is deprecated and the repository archived; 0.2.0 is the last version.
+
 ## 0.2.0 (2026-12-17)
 
 - The page speaks the Atlas page protocol v2 of Cartographer 0.33.0: it posts `cartographer:ready`, calls with
